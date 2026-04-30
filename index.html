@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>雀云馆 | 线上麻将馆</title>
+  <style>
+    :root {
+      --ink: #15211c;
+      --muted: #65736d;
+      --paper: #f7f4eb;
+      --panel: #fffaf0;
+      --line: #d9d0bc;
+      --green: #126b52;
+      --green-deep: #084333;
+      --red: #bb3f37;
+      --gold: #d6a84a;
+      --blue: #2d6f93;
+      --shadow: 0 18px 48px rgba(24, 32, 28, 0.16);
+      --radius: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 18% 12%, rgba(214, 168, 74, 0.2), transparent 26rem),
+        linear-gradient(135deg, #f8f1df 0%, #e4eadf 52%, #cddfdb 100%);
+      font-family: "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      letter-spacing: 0;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+    }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 248px minmax(0, 1fr) 320px;
+      gap: 18px;
+      padding: 18px;
+    }
+
+    .sidebar,
+    .main,
+    .aside {
+      min-width: 0;
+    }
+
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .brand {
+      background: var(--green-deep);
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .brand::after {
+      content: "";
+      position: absolute;
+      right: -24px;
+      bottom: -24px;
+      width: 120px;
+      height: 120px;
+      background-image:
+        linear-gradient(#fff 0 0),
+        linear-gradient(#fff 0 0),
+        linear-gradient(#fff 0 0),
+        linear-gradient(#fff 0 0);
+      background-size: 54px 8px, 54px 8px, 8px 54px, 8px 54px;
+      background-position: 33px 56px, 33px 33px, 56px 33px, 33px 33px;
+      background-repeat: no-repeat;
+      opacity: 0.08;
+      transform: rotate(18deg);
+    }
+
+    .brand-mark {
+      width: 48px;
+      height: 48px;
+      display: grid;
+      place-items: center;
+      background: #fff8df;
+      color: var(--red);
+      border-radius: 7px;
+      font-size: 30px;
+      font-weight: 900;
+      box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.08);
+    }
+
+    .brand h1 {
+      margin: 16px 0 4px;
+      font-size: 28px;
+      line-height: 1;
+      letter-spacing: 0;
+    }
+
+    .brand p,
+    .section-note,
+    .small {
+      color: var(--muted);
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .brand p {
+      color: rgba(255, 255, 255, 0.72);
+    }
+
+    .nav,
+    .panel,
+    .table-card,
+    .player-card {
+      background: rgba(255, 250, 240, 0.9);
+      border: 1px solid rgba(217, 208, 188, 0.8);
+      border-radius: var(--radius);
+      box-shadow: 0 12px 28px rgba(24, 32, 28, 0.08);
+    }
+
+    .nav {
+      padding: 8px;
+      display: grid;
+      gap: 6px;
+    }
+
+    .nav button {
+      min-height: 42px;
+      display: grid;
+      grid-template-columns: 26px 1fr auto;
+      align-items: center;
+      gap: 10px;
+      padding: 0 10px;
+      border-radius: 6px;
+      color: var(--ink);
+      background: transparent;
+      text-align: left;
+    }
+
+    .nav button.active,
+    .nav button:hover {
+      background: #e8f0e9;
+    }
+
+    .badge {
+      min-width: 30px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #e5ddcc;
+      color: #34423c;
+      text-align: center;
+      font-size: 12px;
+    }
+
+    .main {
+      display: grid;
+      grid-template-rows: auto auto 1fr;
+      gap: 16px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      min-height: 56px;
+    }
+
+    .search {
+      min-width: 220px;
+      max-width: 460px;
+      flex: 1;
+      position: relative;
+    }
+
+    .search input {
+      width: 100%;
+      height: 44px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 0 14px 0 42px;
+      background: rgba(255, 250, 240, 0.9);
+      color: var(--ink);
+      outline: none;
+    }
+
+    .search span {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--green);
+      font-size: 18px;
+    }
+
+    .wallet {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      padding: 8px 10px;
+      border-radius: var(--radius);
+      background: rgba(255, 250, 240, 0.9);
+      border: 1px solid var(--line);
+      white-space: nowrap;
+    }
+
+    .wallet strong {
+      color: var(--green);
+    }
+
+    .hero {
+      min-height: 260px;
+      display: grid;
+      grid-template-columns: 1fr 350px;
+      overflow: hidden;
+      border-radius: var(--radius);
+      background:
+        linear-gradient(100deg, rgba(8, 67, 51, 0.98), rgba(18, 107, 82, 0.92)),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 900 520'%3E%3Cg fill='none' stroke='%23fff' stroke-opacity='.12' stroke-width='12'%3E%3Cpath d='M66 92h132v178H66zM245 42h132v178H245zM424 88h132v178H424zM603 38h132v178H603zM149 316h132v178H149zM328 270h132v178H328zM507 316h132v178H507zM686 270h132v178H686z'/%3E%3C/g%3E%3Cg fill='%23fff' fill-opacity='.16'%3E%3Ccircle cx='132' cy='152' r='12'/%3E%3Ccircle cx='132' cy='210' r='12'/%3E%3Ccircle cx='311' cy='102' r='12'/%3E%3Ccircle cx='311' cy='160' r='12'/%3E%3Ccircle cx='490' cy='148' r='12'/%3E%3Ccircle cx='490' cy='206' r='12'/%3E%3C/g%3E%3C/svg%3E");
+      color: #fff;
+      box-shadow: var(--shadow);
+    }
+
+    .hero-copy {
+      padding: 34px;
+      align-self: center;
+    }
+
+    .hero h2 {
+      margin: 0;
+      max-width: 640px;
+      font-size: 46px;
+      line-height: 1.05;
+      letter-spacing: 0;
+    }
+
+    .hero p {
+      max-width: 560px;
+      margin: 14px 0 24px;
+      color: rgba(255, 255, 255, 0.76);
+      line-height: 1.7;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .primary,
+    .secondary,
+    .icon-btn {
+      min-height: 42px;
+      border-radius: 7px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 0 16px;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+    }
+
+    .primary {
+      background: var(--gold);
+      color: #241a09;
+      font-weight: 800;
+      box-shadow: 0 12px 28px rgba(214, 168, 74, 0.28);
+    }
+
+    .secondary {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+    }
+
+    .primary:hover,
+    .secondary:hover,
+    .icon-btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .table-visual {
+      min-height: 260px;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+    }
+
+    .mahjong-table {
+      width: min(290px, 100%);
+      aspect-ratio: 1;
+      position: relative;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle, #175e48 0 42%, #0b3a2d 43% 64%, #c4933d 65% 69%, #352515 70% 100%);
+      box-shadow: inset 0 0 0 10px rgba(255, 255, 255, 0.08), 0 24px 60px rgba(0, 0, 0, 0.24);
+    }
+
+    .seat {
+      position: absolute;
+      width: 92px;
+      height: 34px;
+      border-radius: 999px;
+      background: #fff8df;
+      color: var(--green-deep);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 800;
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+    }
+
+    .seat.top { top: 18px; left: 50%; transform: translateX(-50%); }
+    .seat.right { right: -8px; top: 50%; transform: translateY(-50%) rotate(90deg); }
+    .seat.bottom { bottom: 18px; left: 50%; transform: translateX(-50%); }
+    .seat.left { left: -8px; top: 50%; transform: translateY(-50%) rotate(-90deg); }
+
+    .dice {
+      position: absolute;
+      inset: 50%;
+      width: 48px;
+      height: 48px;
+      transform: translate(-50%, -50%);
+      background: #fff8df;
+      border-radius: 7px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      padding: 8px;
+    }
+
+    .dice i {
+      border-radius: 50%;
+      background: var(--red);
+    }
+
+    .content-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(300px, 0.85fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .panel {
+      padding: 16px;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .panel h3 {
+      margin: 0;
+      font-size: 20px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      padding: 4px;
+      background: #ebe5d7;
+      border-radius: var(--radius);
+    }
+
+    .tabs button {
+      min-height: 32px;
+      padding: 0 12px;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .tabs button.active {
+      background: var(--panel);
+      color: var(--green-deep);
+      box-shadow: 0 4px 12px rgba(25, 32, 27, 0.08);
+    }
+
+    .tables {
+      display: grid;
+      gap: 10px;
+    }
+
+    .table-card {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 14px;
+      align-items: center;
+      padding: 12px;
+      transition: transform 0.16s ease, border-color 0.16s ease;
+    }
+
+    .table-card:hover,
+    .table-card.selected {
+      transform: translateY(-1px);
+      border-color: rgba(18, 107, 82, 0.6);
+    }
+
+    .tile-stack {
+      width: 78px;
+      height: 56px;
+      display: flex;
+      align-items: flex-end;
+    }
+
+    .tile {
+      width: 30px;
+      height: 44px;
+      margin-left: -8px;
+      display: grid;
+      place-items: center;
+      border-radius: 5px;
+      background: linear-gradient(#fffdf4, #e9dec8);
+      color: var(--red);
+      font-weight: 900;
+      box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.08), 0 5px 10px rgba(0, 0, 0, 0.12);
+    }
+
+    .tile:first-child {
+      margin-left: 0;
+    }
+
+    .table-title {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+
+    .table-title strong {
+      font-size: 17px;
+    }
+
+    .status {
+      padding: 3px 7px;
+      border-radius: 999px;
+      font-size: 12px;
+      color: #fff;
+      background: var(--green);
+    }
+
+    .status.hot {
+      background: var(--red);
+    }
+
+    .table-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .join {
+      min-width: 74px;
+      min-height: 38px;
+      border-radius: 7px;
+      background: var(--green);
+      color: #fff;
+      font-weight: 800;
+    }
+
+    .settings {
+      display: grid;
+      gap: 14px;
+    }
+
+    .field {
+      display: grid;
+      gap: 7px;
+    }
+
+    .field label {
+      font-weight: 800;
+      font-size: 13px;
+    }
+
+    .field select,
+    .field input[type="range"] {
+      width: 100%;
+    }
+
+    select {
+      height: 40px;
+      padding: 0 10px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: #fffdf6;
+      color: var(--ink);
+      outline: none;
+    }
+
+    .score-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .score-row strong {
+      color: var(--green);
+      font-size: 22px;
+    }
+
+    .quick-options {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .check {
+      min-height: 42px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 10px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: #fffdf6;
+      font-size: 13px;
+      color: var(--ink);
+    }
+
+    .check input {
+      accent-color: var(--green);
+    }
+
+    .aside {
+      display: grid;
+      gap: 14px;
+      align-content: start;
+    }
+
+    .profile {
+      display: grid;
+      grid-template-columns: 52px 1fr auto;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .avatar {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, var(--green), var(--blue));
+      color: #fff;
+      font-size: 24px;
+      font-weight: 900;
+    }
+
+    .icon-btn {
+      width: 42px;
+      padding: 0;
+      background: #efe8d8;
+      color: var(--green-deep);
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .stat {
+      padding: 10px 8px;
+      border-radius: 7px;
+      background: #f2ebdc;
+      text-align: center;
+    }
+
+    .stat strong {
+      display: block;
+      color: var(--green);
+      font-size: 20px;
+    }
+
+    .players {
+      display: grid;
+      gap: 8px;
+    }
+
+    .player-card {
+      display: grid;
+      grid-template-columns: 36px 1fr auto;
+      gap: 10px;
+      align-items: center;
+      padding: 9px;
+      box-shadow: none;
+    }
+
+    .mini-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: #e8f0e9;
+      color: var(--green);
+      font-weight: 900;
+    }
+
+    .online-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #23a36b;
+      box-shadow: 0 0 0 4px rgba(35, 163, 107, 0.12);
+    }
+
+    .chat {
+      display: grid;
+      gap: 10px;
+    }
+
+    .message {
+      padding: 10px;
+      border-radius: 7px;
+      background: #f2ebdc;
+      color: #37443f;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      max-width: min(360px, calc(100vw - 36px));
+      padding: 12px 14px;
+      border-radius: var(--radius);
+      background: var(--green-deep);
+      color: #fff;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      z-index: 10;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 1180px) {
+      .app {
+        grid-template-columns: 220px minmax(0, 1fr);
+      }
+
+      .aside {
+        grid-column: 1 / -1;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 900px) {
+      .app,
+      .content-grid,
+      .hero {
+        grid-template-columns: 1fr;
+      }
+
+      .app {
+        padding: 12px;
+      }
+
+      .sidebar {
+        display: grid;
+        grid-template-columns: 1fr;
+      }
+
+      .nav {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .hero h2 {
+        font-size: 36px;
+      }
+
+      .table-visual {
+        min-height: 220px;
+      }
+
+      .aside {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 620px) {
+      .topbar,
+      .panel-head,
+      .table-card {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .topbar {
+        display: grid;
+      }
+
+      .wallet {
+        justify-content: space-between;
+      }
+
+      .hero-copy {
+        padding: 24px;
+      }
+
+      .hero h2 {
+        font-size: 30px;
+      }
+
+      .table-card {
+        grid-template-columns: 1fr;
+      }
+
+      .tile-stack {
+        height: 48px;
+      }
+
+      .join {
+        width: 100%;
+      }
+
+      .quick-options,
+      .stats {
+        grid-template-columns: 1fr;
+      }
+
+      .nav {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <section class="brand" aria-label="雀云馆">
+        <div class="brand-mark">發</div>
+        <h1>雀云馆</h1>
+        <p>好友约局、同城匹配、语音开桌，一页进入牌局。</p>
+      </section>
+
+      <nav class="nav" aria-label="大厅导航">
+        <button class="active" type="button"><span>馆</span><strong>大厅</strong><span class="badge">32</span></button>
+        <button type="button"><span>桌</span><strong>牌桌</strong><span class="badge">18</span></button>
+        <button type="button"><span>赛</span><strong>比赛</strong><span class="badge">6</span></button>
+        <button type="button"><span>友</span><strong>好友</strong><span class="badge">9</span></button>
+        <button type="button"><span>礼</span><strong>任务</strong><span class="badge">3</span></button>
+      </nav>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h3>今日馆况</h3>
+        </div>
+        <p class="section-note">在线 1,286 人，已开 342 局，平均等待 18 秒。</p>
+      </section>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="search">
+          <span aria-hidden="true">⌕</span>
+          <input id="searchInput" type="search" placeholder="搜索房间号、玩法或好友" />
+        </div>
+        <div class="wallet" aria-label="账户余额">
+          <span>雀豆</span>
+          <strong>28,600</strong>
+          <button class="icon-btn" type="button" title="充值">＋</button>
+        </div>
+      </header>
+
+      <section class="hero">
+        <div class="hero-copy">
+          <h2>开一桌熟人局，也能秒进热闹场。</h2>
+          <p>智能补位、语音房、战绩复盘和私密房号都在这里。选玩法，定底分，坐下就开摸。</p>
+          <div class="actions">
+            <button id="quickStart" class="primary" type="button">⚡ 快速开局</button>
+            <button id="createRoom" class="secondary" type="button">＋ 创建包厢</button>
+          </div>
+        </div>
+        <div class="table-visual" aria-hidden="true">
+          <div class="mahjong-table">
+            <div class="seat top">东风位</div>
+            <div class="seat right">南风位</div>
+            <div class="seat bottom">我</div>
+            <div class="seat left">北风位</div>
+            <div class="dice"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          </div>
+        </div>
+      </section>
+
+      <div class="content-grid">
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>推荐牌桌</h3>
+              <p class="section-note" id="roomCount">正在显示 4 个房间</p>
+            </div>
+            <div class="tabs" role="tablist" aria-label="玩法筛选">
+              <button class="active" type="button" data-mode="全部">全部</button>
+              <button type="button" data-mode="血战">血战</button>
+              <button type="button" data-mode="广东">广东</button>
+              <button type="button" data-mode="国标">国标</button>
+            </div>
+          </div>
+
+          <div class="tables" id="tableList"></div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h3>开桌设置</h3>
+          </div>
+          <form class="settings">
+            <div class="field">
+              <label for="ruleSelect">玩法</label>
+              <select id="ruleSelect">
+                <option>血战到底</option>
+                <option>广东推倒胡</option>
+                <option>国标麻将</option>
+                <option>二人麻将</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="scoreRange">底分</label>
+              <input id="scoreRange" type="range" min="1" max="20" value="8" />
+              <div class="score-row">
+                <span>适合好友局</span>
+                <strong><span id="scoreValue">8</span> 分</strong>
+              </div>
+            </div>
+            <div class="quick-options">
+              <label class="check"><input type="checkbox" checked /> 语音房</label>
+              <label class="check"><input type="checkbox" checked /> 自动补位</label>
+              <label class="check"><input type="checkbox" /> 私密房号</label>
+              <label class="check"><input type="checkbox" /> 观战开放</label>
+            </div>
+            <button class="primary" type="button" id="openTable">开桌邀请</button>
+          </form>
+        </section>
+      </div>
+    </main>
+
+    <aside class="aside">
+      <section class="panel">
+        <div class="profile">
+          <div class="avatar">雀</div>
+          <div>
+            <strong>清一色掌柜</strong>
+            <p class="small">连胜 4 局 · 信用极佳</p>
+          </div>
+          <button class="icon-btn" type="button" title="设置">⚙</button>
+        </div>
+        <div class="stats">
+          <div class="stat"><strong>72%</strong><span class="small">和牌率</span></div>
+          <div class="stat"><strong>16</strong><span class="small">本周局</span></div>
+          <div class="stat"><strong>5</strong><span class="small">好友桌</span></div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h3>好友在线</h3>
+          <span class="badge">9</span>
+        </div>
+        <div class="players">
+          <div class="player-card"><div class="mini-avatar">南</div><div><strong>南风不倒</strong><p class="small">等一缺三</p></div><span class="online-dot"></span></div>
+          <div class="player-card"><div class="mini-avatar">幺</div><div><strong>幺鸡上听</strong><p class="small">广东场中</p></div><span class="online-dot"></span></div>
+          <div class="player-card"><div class="mini-avatar">胡</div><div><strong>胡了再说</strong><p class="small">可邀请</p></div><span class="online-dot"></span></div>
+        </div>
+      </section>
+
+      <section class="panel chat">
+        <div class="panel-head">
+          <h3>馆内动态</h3>
+        </div>
+        <div class="message">包厢 8206 刚刚完成一局，东家自摸清一色。</div>
+        <div class="message">今晚 20:00 有 16 人瑞士轮赛，报名剩 5 席。</div>
+      </section>
+    </aside>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const rooms = [
+      { name: "春风茶楼 08 桌", mode: "血战", players: "3/4", score: 8, tag: "即将开局", hot: true, tiles: ["萬", "筒", "條"] },
+      { name: "岭南好友包厢", mode: "广东", players: "2/4", score: 5, tag: "语音房", hot: false, tiles: ["發", "中", "白"] },
+      { name: "国标练习馆", mode: "国标", players: "1/4", score: 3, tag: "新手友好", hot: false, tiles: ["東", "南", "西"] },
+      { name: "夜宵血战场", mode: "血战", players: "4/4", score: 12, tag: "观战中", hot: true, tiles: ["九", "九", "九"] }
+    ];
+
+    const tableList = document.querySelector("#tableList");
+    const roomCount = document.querySelector("#roomCount");
+    const toast = document.querySelector("#toast");
+    const tabs = document.querySelectorAll(".tabs button");
+    const searchInput = document.querySelector("#searchInput");
+    const scoreRange = document.querySelector("#scoreRange");
+    const scoreValue = document.querySelector("#scoreValue");
+    let activeMode = "全部";
+
+    function showToast(text) {
+      toast.textContent = text;
+      toast.classList.add("show");
+      window.clearTimeout(showToast.timer);
+      showToast.timer = window.setTimeout(() => toast.classList.remove("show"), 2200);
+    }
+
+    function renderRooms() {
+      const keyword = searchInput.value.trim().toLowerCase();
+      const filtered = rooms.filter((room) => {
+        const modeMatch = activeMode === "全部" || room.mode === activeMode;
+        const keywordMatch = !keyword || `${room.name}${room.mode}${room.tag}`.toLowerCase().includes(keyword);
+        return modeMatch && keywordMatch;
+      });
+
+      roomCount.textContent = `正在显示 ${filtered.length} 个房间`;
+      tableList.innerHTML = filtered.map((room, index) => `
+        <article class="table-card" data-room="${room.name}">
+          <div class="tile-stack">${room.tiles.map((tile) => `<span class="tile">${tile}</span>`).join("")}</div>
+          <div>
+            <div class="table-title">
+              <strong>${room.name}</strong>
+              <span class="status ${room.hot ? "hot" : ""}">${room.tag}</span>
+            </div>
+            <div class="table-meta">
+              <span>${room.mode}</span>
+              <span>${room.players} 人</span>
+              <span>底分 ${room.score}</span>
+              <span>${index === 0 ? "预计 12 秒" : "房主在线"}</span>
+            </div>
+          </div>
+          <button class="join" type="button">${room.players === "4/4" ? "观战" : "入座"}</button>
+        </article>
+      `).join("");
+    }
+
+    tabs.forEach((button) => {
+      button.addEventListener("click", () => {
+        tabs.forEach((item) => item.classList.remove("active"));
+        button.classList.add("active");
+        activeMode = button.dataset.mode;
+        renderRooms();
+      });
+    });
+
+    tableList.addEventListener("click", (event) => {
+      const card = event.target.closest(".table-card");
+      if (!card) return;
+      document.querySelectorAll(".table-card").forEach((item) => item.classList.remove("selected"));
+      card.classList.add("selected");
+      showToast(`已选中 ${card.dataset.room}，正在为你确认座位`);
+    });
+
+    searchInput.addEventListener("input", renderRooms);
+    scoreRange.addEventListener("input", () => {
+      scoreValue.textContent = scoreRange.value;
+    });
+
+    document.querySelector("#quickStart").addEventListener("click", () => {
+      showToast("正在匹配同水平玩家，预计 18 秒内开局");
+    });
+
+    document.querySelector("#createRoom").addEventListener("click", () => {
+      showToast("已生成好友包厢，房号 8206");
+    });
+
+    document.querySelector("#openTable").addEventListener("click", () => {
+      const rule = document.querySelector("#ruleSelect").value;
+      showToast(`${rule} · ${scoreRange.value} 分桌已创建，邀请链接准备好了`);
+    });
+
+    renderRooms();
+  </script>
+</body>
+</html>
